@@ -213,7 +213,10 @@ export const CONN_PAGE_SIZE = 20;
 export async function fetchConnectionPage(
   type: 'forum' | 'person', start: number, limit = CONN_PAGE_SIZE,
 ): Promise<{ items: ForumConnection[]; total: number }> {
+  // People sort unread-first on the server (they're paged); the forum list is
+  // fetched whole and sorted client-side.
   const qs = new URLSearchParams({ filter: 'active', type, unseen: '1', limit: String(limit), start: String(start) });
+  if (type === 'person') qs.set('order', 'unseen');
   const res = await apiFetch(`/spa/connections?${qs}`);
   if (!res.ok) return { items: [], total: 0 };
   const { data, meta } = await res.json();

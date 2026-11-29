@@ -130,7 +130,7 @@ const INPUT_CLS =
   "py-1.5 px-2.5";
 
 // ── Forum / connection list with unread badges ───────────────────────────────
-// People: name-ordered pages of CONN_PAGE_SIZE, "Load more" fetches the next.
+// People: unread-first pages of CONN_PAGE_SIZE, "Load more" fetches the next.
 // Fetched only once the section is opened.
 function usePeoplePages(enabled: () => boolean) {
   return useInfiniteQuery(() => ({
@@ -151,6 +151,9 @@ function usePeoplePages(enabled: () => boolean) {
 const FORUM_LIMIT = 200;
 const byUnseen = (a: ForumConnection, b: ForumConnection) =>
   b.unseen - a.unseen || a.name.localeCompare(b.name);
+
+// Unread counts can shift between page fetches, so a row may come back twice.
+const uniqueById = (items: ForumConnection[]) => [...new Map(items.map((c) => [c.id, c])).values()];
 
 function ConnFilterList(props: {
   items: ForumConnection[];
@@ -671,7 +674,7 @@ export default function StreamFiltersWidget(props: WidgetProps & { host?: Filter
               </Show>
               <Show when={!connInput().trim()}>
                 <div class="mt-1 space-y-0.5">
-                  <ConnFilterList items={people.data?.pages.flatMap((p) => p.items) ?? []} more={people} cid={cid()} Icon={MdFillPerson} onSelect={selectListed} />
+                  <ConnFilterList items={uniqueById(people.data?.pages.flatMap((p) => p.items) ?? [])} more={people} cid={cid()} Icon={MdFillPerson} onSelect={selectListed} />
                 </div>
               </Show>
             </div>
